@@ -1,0 +1,271 @@
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87c8ef;font-family:Tahoma,Arial;color:white}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:2px 2px 2px #263238}header{display:flex;justify-content:space-between;padding:18px 22px;background:linear-gradient(#0005,transparent);font-weight:bold;font-size:19px}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font:32px Arial}#hint{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#172b24aa;padding:8px 14px;border-radius:5px}#help{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#172b24aa;padding:8px;border-radius:5px;font-size:12px;white-space:nowrap}#hotbar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;direction:ltr;gap:5px;background:#252525b8;padding:7px;border:3px solid #ffffff99;border-radius:7px}.slot{width:55px;height:54px;border:2px solid #888;background:#555b;display:grid;place-items:center;position:relative;border-radius:3px;font-size:24px}.slot.active{border:3px solid white;background:#ffffff55;transform:translateY(-5px)}.slot small{position:absolute;bottom:1px;right:3px;font-size:9px}.slot b{position:absolute;top:1px;left:4px;font-size:10px}#overlay{position:absolute;inset:0;background:#172b24aa;display:grid;place-items:center;pointer-events:auto}section{width:min(420px,90vw);background:#384c35;border:5px solid #263b27;padding:25px;border-radius:8px;text-align:center;box-shadow:0 10px 0 #1d2b1f}h1{color:#d9f3b4;font-size:34px}button{border:3px solid #29412a;background:#78b94b;color:#10250e;font-size:18px;font-weight:bold;padding:12px 28px;border-radius:4px;cursor:pointer}small{display:block;margin-top:16px}#toast{position:absolute;top:17%;left:50%;transform:translateX(-50%);background:#172b24cc;padding:8px 14px;border-radius:5px;opacity:0}@media(max-width:600px){#help{font-size:10px;white-space:normal;width:94%;text-align:center}.slot{width:43px;height:45px}header{font-size:15px}}
+#inventoryToggle{position:absolute;pointer-events:auto;top:76px;right:20px;min-width:116px;height:48px;padding:0 12px;font-size:17px;line-height:35px;background:#384c35;color:#fff;border:3px solid #d5e5c4;box-shadow:0 4px 0 #1d2b1f}
+#inventoryPanel{pointer-events:auto;position:absolute;right:20px;top:132px;width:min(360px,calc(100vw - 40px));max-height:65vh;overflow:auto;background:#384c35;border:4px solid #263b27;border-radius:7px;padding:12px;box-shadow:0 8px 0 #1d2b1f}
+#inventoryPanel.hidden{display:none}.inventoryHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#inventoryClose{padding:2px 10px;font-size:22px}.tab{padding:7px 10px;margin:2px;font-size:13px;background:#536c47;color:white;border:2px solid #263b27}.activeTab{background:#9acb63;color:#172514}
+#inventoryItems{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.inventoryItem{padding:10px 3px;background:#536c47;color:white;border:2px solid #263b27;display:grid;place-items:center;gap:4px;font-size:24px}
+.inventoryItem small{font-size:11px;margin:0;color:white}.inventoryNote{font-size:11px;color:#e5efdc}
+#viewLabel{position:absolute;top:76px;left:20px;background:#172b24aa;padding:7px 10px;border-radius:5px;font-size:12px}
+
+@media(max-width:600px){#inventoryToggle{top:68px;right:10px;min-width:100px;font-size:14px}#inventoryPanel{top:122px;right:10px}}
+
+#hungerBox{position:absolute;top:76px;left:20px;display:flex;align-items:center;gap:8px;background:#172b24cc;padding:8px 10px;border-radius:5px;font-size:13px;pointer-events:none}
+#hungerTrack{width:120px;height:13px;background:#422f25;border:2px solid #e8dfc9;border-radius:4px;overflow:hidden}
+#hungerFill{height:100%;width:100%;background:#e8a33c;transition:width .2s}
+#saveNow,#saveMenuButton{position:absolute;top:164px;left:20px;pointer-events:auto;padding:7px 10px;font-size:13px;background:#384c35;color:white;border:2px solid #d5e5c4}
+#saveMenuButton{top:208px}
+#overlay .saveScreen{max-height:88vh;overflow:auto;width:min(520px,94vw);text-align:center}
+#saveList{max-height:42vh;overflow:auto;margin:14px 0;text-align:right}
+.emptySaves{font-size:13px;color:#e5efdc;background:#263b27;padding:12px;border-radius:5px}
+.saveRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#263b27;padding:9px;margin:7px 0;border-radius:5px}
+.saveInfo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.saveInfo small{margin:0;font-size:10px;color:#d6e5ce}
+.saveActions{display:flex;gap:5px;flex-shrink:0}
+.saveActions button{font-size:12px;padding:7px 10px}
+.saveActions .deleteSave{background:#a94c43;color:white;border-color:#602b26}
+@media(max-width:600px){#hungerBox{top:68px;left:10px;gap:5px;font-size:11px}#hungerTrack{width:75px}#saveNow,#saveMenuButton{left:10px;font-size:11px}#saveNow{top:148px}#saveMenuButton{top:180px}.saveRow{align-items:flex-start}.saveActions button{padding:6px 7px}}
+
+.multiplayerBox{margin:14px 0;padding:12px;background:#1e3324;border:2px solid #819b68;border-radius:7px;text-align:center}
+.multiplayerBox h3{margin:3px 0 10px;font-size:16px}
+.multiplayerBox button{margin:4px;padding:8px 11px;font-size:13px}
+.multiplayerBox input{min-width:0;width:58%;padding:8px;border:2px solid #9bb28b;border-radius:4px;background:#f4f0dc;color:#222;direction:ltr}
+.codeLine{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0}
+#hostCodeWrap label{display:block;font-size:12px;margin-top:8px}
+.multiplayerBox small{display:block;font-size:11px;line-height:1.6;margin:7px 0;color:#e4eedb}
+.multiplayerBox .leaveNet{background:#74423b}
+
+#hotbar{max-width:96vw;overflow-x:auto;scrollbar-width:thin}
+.slot{flex:0 0 49px;width:49px;height:50px;font-size:21px}
+#healthBox{position:absolute;top:118px;left:20px;display:flex;align-items:center;gap:8px;background:#172b24cc;padding:8px 10px;border-radius:5px;font-size:13px;pointer-events:none}
+#healthTrack{width:120px;height:13px;background:#422f25;border:2px solid #e8dfc9;border-radius:4px;overflow:hidden}
+#healthFill{height:100%;width:100%;background:#c94442;transition:width .2s}
+@media(max-width:600px){#healthBox{top:108px;left:10px;font-size:11px}#healthTrack{width:75px}}
+
+/* BlockLand visual refresh */
+#overlay{background:linear-gradient(135deg,#10251dbb,#1d3c31aa)}
+#overlay .saveScreen{background:linear-gradient(155deg,#355d43f2,#203b30f5);border:2px solid #a8c99a;border-radius:16px;box-shadow:0 18px 55px #07150fc9;backdrop-filter:blur(8px)}
+#overlay h1{color:#e4f6c8;text-shadow:0 3px 0 #29432b,0 0 22px #b5e58a66;letter-spacing:.3px}
+button{border-radius:9px;transition:filter .15s,transform .15s,box-shadow .15s;box-shadow:0 3px 0 #1c3323}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #1c3323}
+#toast,#hint,#help,#viewLabel,#hungerBox,#healthBox{backdrop-filter:blur(5px);border:1px solid #ffffff26}
+#hotbar{background:#17251dcc;border:2px solid #d5e5c4aa;box-shadow:0 6px 24px #0007;backdrop-filter:blur(5px)}
+.slot{background:linear-gradient(145deg,#646b60dd,#303b35dd);border-color:#b6c4a688}
+.slot.active{border-color:#f5ffd9;background:#91b96a88;box-shadow:0 0 15px #e8ffc977}
+
+/* Mobile touch controls and seven-slot quick bar */
+#mobileControls{position:fixed;inset:0;z-index:25;pointer-events:none;touch-action:none}
+#mobileControls.hidden{display:none}
+.mobilePad{position:absolute;left:12px;bottom:105px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto}
+.mobilePadRow{display:flex;gap:6px}
+.mobileKey,.mobileAction{width:52px;height:52px;padding:0;border:2px solid #e8f4d0;background:#263d2dcc;color:#fff;border-radius:12px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+.mobileKey:active,.mobileAction:active{background:#83b95b}
+.mobileActions{position:absolute;right:12px;bottom:105px;display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+.mobileAction{width:66px;height:46px;font-size:13px}
+#game canvas{touch-action:none}
+#hotbar{gap:3px;padding:5px;max-width:96vw}
+.slot{flex:0 0 46px;width:46px;height:48px;padding:0;color:white;display:grid;place-items:center}
+#pauseButton,#settingsButton{position:absolute;top:254px;left:12px;pointer-events:auto;padding:6px 9px;font-size:12px;background:#384c35;color:white;border:2px solid #d5e5c4}
+#settingsButton{top:291px}
+#pausePanel,#settingsPanel{position:absolute;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;background:#294733f5;border:3px solid #cfe5b5;border-radius:12px;padding:18px;min-width:220px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 8px 35px #0009}
+#pausePanel.hidden,#settingsPanel.hidden{display:none}
+#settingsPanel select{padding:10px;border-radius:6px;font-size:15px}
+@media(max-width:600px){#hotbar{bottom:8px;gap:2px;padding:4px;max-width:98vw}.slot{flex-basis:39px;width:39px;height:41px;font-size:18px}.slot small{font-size:8px}.mobilePad{left:8px;bottom:92px}.mobileActions{right:8px;bottom:92px}.mobileKey{width:46px;height:46px}.mobileAction{width:59px;height:42px;font-size:12px}#pauseButton,#settingsButton{top:220px;left:8px}#settingsButton{top:255px}}
+
+/* Phone layout: compact HUD, clean movement pad, and separated mining/build buttons. */
+@media (max-width: 600px) {
+  header{padding:7px 10px;font-size:12px;min-height:32px}
+  header b{font-size:13px}
+  #coords{font-size:10px}
+  #help,#viewLabel,#hint{display:none!important}
+  #healthBox{top:43px;left:8px;padding:4px 6px;font-size:10px;gap:4px}
+  #hungerBox{top:70px;left:8px;padding:4px 6px;font-size:10px;gap:4px}
+  #healthTrack,#hungerTrack{width:58px;height:9px}
+  #inventoryToggle{top:42px;right:8px;min-width:76px;width:auto;height:34px;padding:2px 8px;font-size:12px;border-width:2px}
+  #inventoryPanel{top:82px;right:8px;width:min(300px,calc(100vw - 16px));max-height:68vh;padding:8px;z-index:45}
+  #saveNow,#saveMenuButton{display:none}
+  #pauseButton,#settingsButton{top:82px;left:8px;padding:4px 7px;font-size:10px;border-width:1px}
+  #settingsButton{top:113px}
+  #hotbar{left:50%;bottom:5px;transform:translateX(-50%);width:max-content;max-width:96vw;gap:2px;padding:3px;border-width:1px;border-radius:7px;overflow:visible}
+  .slot{flex:0 0 clamp(30px,11vw,39px);width:clamp(30px,11vw,39px);height:clamp(34px,11vw,40px);font-size:16px;border-width:1px}
+  .slot small{font-size:7px;max-width:100%;white-space:nowrap;overflow:hidden}
+  .slot b{font-size:8px;left:2px;top:0}
+  .slot.active{transform:translateY(-3px)}
+  #mobileControls{z-index:30}
+  .mobilePad{left:8px;bottom:58px;gap:4px}
+  .mobilePadRow{gap:4px}
+  .mobileKey{width:39px;height:39px;font-size:17px;border-width:1px;border-radius:9px}
+  .mobileActions{right:8px;bottom:58px;display:grid;grid-template-columns:repeat(2,54px);gap:4px}
+  .mobileAction{width:54px;height:36px;font-size:10px;padding:1px 2px;border-width:1px;border-radius:8px}
+  #cross{font-size:25px}
+  #toast{top:16%;font-size:12px;max-width:85vw;text-align:center}
+}
+@media (max-width:360px){
+  .mobileActions{grid-template-columns:repeat(2,48px)}
+  .mobileAction{width:48px;height:33px;font-size:9px}
+  .mobileKey{width:35px;height:35px}
+  .mobilePad{bottom:55px}
+  .mobileActions{bottom:55px}
+}
+
+
+/* Compact touch controls, matching the requested small-button layout */
+@media (max-width: 600px) {
+  .mobilePad { left: 7px; bottom: 58px; gap: 3px; }
+  .mobilePadRow { gap: 3px; }
+  .mobileKey { width: 35px; height: 35px; font-size: 15px; border-width: 1px; border-radius: 7px; }
+  .mobileActions { right: 7px; bottom: 58px; grid-template-columns: repeat(2, 48px); gap: 4px; }
+  .mobileAction { width: 48px; height: 32px; padding: 2px; font-size: 9px; border-width: 1px; border-radius: 6px; }
+  #hotbar { bottom: 4px; gap: 2px; padding: 3px; }
+  .slot { flex: 0 0 clamp(29px, 10.5vw, 36px); width: clamp(29px, 10.5vw, 36px); height: 36px; font-size: 14px; }
+  .slot small { font-size: 6px; }
+}
+
+/* Final mobile controls: tiny, square Minecraft-like buttons */
+@media (max-width: 600px) {
+  #mobileControls { z-index: 30; }
+  .mobilePad {
+    left: 8px !important;
+    bottom: 56px !important;
+    gap: 2px !important;
+  }
+  .mobilePadRow { gap: 2px !important; }
+  .mobileKey {
+    width: 31px !important;
+    height: 31px !important;
+    min-width: 31px !important;
+    padding: 0 !important;
+    border: 1px solid #d5d5d5 !important;
+    border-radius: 3px !important;
+    background: #242424b8 !important;
+    color: #fff !important;
+    box-shadow: inset 1px 1px #ffffff55, inset -1px -1px #0008 !important;
+    font-size: 13px !important;
+  }
+  .mobileActions {
+    right: 8px !important;
+    bottom: 56px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, 43px) !important;
+    gap: 3px !important;
+  }
+  .mobileAction {
+    width: 43px !important;
+    height: 29px !important;
+    min-width: 43px !important;
+    padding: 1px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 3px !important;
+    background: #242424c9 !important;
+    color: white !important;
+    box-shadow: inset 1px 1px #ffffff55, inset -1px -1px #0008 !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+  }
+  #hotbar {
+    bottom: 4px !important;
+    gap: 1px !important;
+    padding: 2px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 2px !important;
+    background: #171717c9 !important;
+  }
+  .slot {
+    flex: 0 0 clamp(27px, 9.5vw, 34px) !important;
+    width: clamp(27px, 9.5vw, 34px) !important;
+    height: 34px !important;
+    border: 1px solid #999 !important;
+    border-radius: 1px !important;
+    background: #454545d9 !important;
+    font-size: 14px !important;
+  }
+  .slot.active {
+    border: 2px solid white !important;
+    transform: translateY(-2px) !important;
+  }
+  .slot small { font-size: 6px !important; }
+  .slot b { font-size: 7px !important; }
+}
+
+
+/* Updated HUD, touch selection and combat controls */
+#hint,#help,#viewLabel{display:none!important}
+#settingsButton{top:8px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:35;padding:6px 12px!important;font-size:13px!important}
+#pauseButton{top:8px!important;left:8px!important;z-index:35}
+#hotbar,.slot{pointer-events:auto!important;touch-action:manipulation}
+.mobilePad{gap:9px!important}
+.mobilePadRow{gap:9px!important}
+.mobileKey{width:53px!important;height:53px!important}
+.mobileActions{gap:7px!important}
+@media(max-width:600px){
+ #settingsButton{top:5px!important;left:50%!important;padding:4px 10px!important;font-size:11px!important}
+ #pauseButton{top:5px!important;left:6px!important}
+ .mobilePad{left:10px!important;bottom:62px!important;gap:8px!important}
+ .mobilePadRow{gap:8px!important}
+ .mobileKey{width:46px!important;height:46px!important;font-size:18px!important}
+ .mobileActions{right:9px!important;bottom:62px!important;gap:5px!important}
+ .mobileAction{width:52px!important;height:34px!important;font-size:10px!important}
+ #hotbar{z-index:36!important;pointer-events:auto!important}
+ .slot{pointer-events:auto!important;touch-action:manipulation}
+}
+
+/* Final requested controls and clean HUD */
+#help,#hint,#viewLabel{display:none!important}
+#settingsButton{position:absolute!important;top:8px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:42!important}
+#settingsPanel{z-index:50!important}
+.mobilePad{gap:9px!important}
+.mobilePadRow{gap:9px!important}
+.mobileKey{width:53px!important;height:53px!important}
+#hotbar,.slot,.inventoryItem,.tab{pointer-events:auto!important;touch-action:manipulation!important}
+@media(max-width:600px){
+ #settingsButton{top:5px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+ .mobilePad{left:10px!important;bottom:62px!important;gap:8px!important}
+ .mobilePadRow{gap:8px!important}
+ .mobileKey{width:46px!important;height:46px!important;font-size:18px!important}
+ .mobileActions{right:9px!important;bottom:62px!important;gap:5px!important}
+ #hotbar{z-index:46!important;pointer-events:auto!important}
+ .slot{pointer-events:auto!important;touch-action:manipulation!important}
+ #inventoryPanel{z-index:55!important}
+}
+
+
+/* Compact phone HUD: keep save data, hide only the manual save control. */
+#saveNow{display:none!important}
+#saveMenuButton{display:block!important;position:absolute!important;top:7px!important;right:8px!important;left:auto!important;z-index:44!important;padding:4px 8px!important;font-size:10px!important;line-height:1.2!important;min-width:0!important;border:1px solid #d5e5c4!important;border-radius:6px!important}
+#healthBox,#hungerBox{left:8px!important;right:auto!important;display:flex!important;align-items:center!important;gap:4px!important;padding:3px 6px!important;font-size:9px!important;border-radius:5px!important;z-index:32!important}
+#healthBox{top:7px!important}
+#hungerBox{top:29px!important}
+#healthTrack,#hungerTrack{width:48px!important;height:7px!important;border-width:1px!important}
+#healthValue,#hungerValue{font-size:9px!important}
+header{padding:5px 8px 0!important;font-size:10px!important;min-height:25px!important;background:linear-gradient(#0004,transparent)!important}
+header b{font-size:10px!important}
+#coords{font-size:8px!important;opacity:.9}
+#inventoryToggle{top:37px!important;right:8px!important;height:27px!important;min-width:0!important;padding:1px 7px!important;font-size:10px!important;line-height:22px!important}
+#inventoryPanel{top:69px!important;right:8px!important}
+.mobileActions{display:grid!important;grid-template-columns:repeat(2,46px)!important;grid-auto-flow:row!important;gap:3px!important;right:8px!important;bottom:10px!important}
+.mobileAction{width:46px!important;min-width:46px!important;height:29px!important;min-height:29px!important;padding:1px!important;font-size:9px!important;line-height:1!important;border-width:1px!important;border-radius:5px!important}
+.mobilePad{left:8px!important;bottom:10px!important;gap:4px!important}
+.mobilePadRow{gap:4px!important}
+.mobileKey{width:36px!important;height:36px!important;min-width:36px!important;font-size:15px!important;border-radius:5px!important}
+#settingsButton{top:7px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;padding:4px 9px!important;font-size:10px!important;z-index:44!important}
+#pauseButton{top:7px!important;left:8px!important;padding:4px 7px!important;font-size:9px!important;z-index:44!important}
+#hotbar{bottom:3px!important;z-index:36!important}
+@media(max-width:600px){
+ .mobileActions{grid-template-columns:repeat(2,42px)!important;right:6px!important;bottom:8px!important}
+ .mobileAction{width:42px!important;min-width:42px!important;height:27px!important;min-height:27px!important;font-size:8px!important}
+ .mobilePad{left:6px!important;bottom:8px!important}
+ .mobileKey{width:34px!important;height:34px!important;min-width:34px!important}
+ #saveMenuButton{top:6px!important;right:6px!important}
+ #healthBox{top:6px!important;left:6px!important}
+ #hungerBox{top:26px!important;left:6px!important}
+ #healthTrack,#hungerTrack{width:42px!important}
+ #inventoryToggle{top:34px!important;right:6px!important}
+ #inventoryPanel{top:64px!important;right:6px!important}
+}
+@media(max-height:500px) and (pointer:coarse){
+ .mobilePad,.mobileActions{bottom:7px!important}
+ #hotbar{bottom:2px!important}
+ #healthBox,#hungerBox{font-size:8px!important;padding:2px 4px!important}
+ #healthTrack,#hungerTrack{width:38px!important}
+}
